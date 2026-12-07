@@ -29,6 +29,8 @@ import { CastPanel } from './components/CastPanel';
 import { ExportPanel } from './components/ExportPanel';
 import { SamplesView } from './components/SamplesView';
 import { ScriptEditorModal } from './components/ScriptEditorModal';
+import { DemoReadBanner } from './components/DemoReadBanner';
+import { IS_STATIC_DEMO, DEMO_SAMPLE_ID, DEMO_NOTICE, assertLiveApiAvailable } from './utils/demoMode';
 
 function makeCacheKey(
   voiceName: VoiceName,
@@ -257,6 +259,7 @@ export default function App() {
       setSynthesizingBlockIds((prev) => new Set(prev).add(block.id));
 
       try {
+        assertLiveApiAvailable();
         const res = await fetch('/api/tts/line', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -526,6 +529,7 @@ export default function App() {
           ?.text ||
         `Hello, this is ${character.toLowerCase()} speaking for the table read.`;
 
+      assertLiveApiAvailable();
       const res = await fetch('/api/tts/line', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -576,6 +580,7 @@ export default function App() {
     setIsTaggingEmotions(true);
 
     try {
+      assertLiveApiAvailable();
       const res = await fetch('/api/script/suggest-emotions', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -755,6 +760,13 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const isDemoNotice = errorMessage === DEMO_NOTICE;
+
+  const handleShowDemoScript = () => {
+    if (activeSampleId !== DEMO_SAMPLE_ID) handleSelectSample(DEMO_SAMPLE_ID);
+    setActiveSection('manuscript');
+  };
+
   const activeBlock = useMemo(
     () => playableBlocks.find((b) => b.id === activeBlockId) || null,
     [playableBlocks, activeBlockId]
@@ -801,20 +813,34 @@ export default function App() {
       />
 
       <main className="mx-auto max-w-[1440px] px-4 py-6 sm:px-6 lg:py-8">
+        {IS_STATIC_DEMO && (
+          <DemoReadBanner
+            isScriptShown={activeSection === 'manuscript' && activeSampleId === DEMO_SAMPLE_ID}
+            onShowScript={handleShowDemoScript}
+          />
+        )}
+
         {errorMessage && (
           <div
             role="alert"
-            className="mb-5 flex items-center justify-between gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800"
+            className={`mb-5 flex items-center justify-between gap-3 rounded-xl border px-4 py-3 text-sm ${
+              isDemoNotice
+                ? 'border-blue-200 bg-blue-50 text-blue-900'
+                : 'border-red-200 bg-red-50 text-red-800'
+            }`}
           >
             <div className="flex min-w-0 items-center gap-2.5">
-              <AlertCircle className="h-4 w-4 shrink-0 text-red-600" aria-hidden="true" />
+              <AlertCircle
+                className={`h-4 w-4 shrink-0 ${isDemoNotice ? 'text-blue-600' : 'text-red-600'}`}
+                aria-hidden="true"
+              />
               <span className="min-w-0 break-words">{errorMessage}</span>
             </div>
             <button
               type="button"
               onClick={() => setErrorMessage(null)}
-              aria-label="Dismiss error"
-              className="rounded p-1 text-red-600 hover:bg-red-100"
+              aria-label="Dismiss message"
+              className={`rounded p-1 ${isDemoNotice ? 'text-blue-600 hover:bg-blue-100' : 'text-red-600 hover:bg-red-100'}`}
             >
               <X className="h-4 w-4" />
             </button>
