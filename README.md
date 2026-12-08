@@ -4,10 +4,10 @@
 
 **Multi-character screenplay, stage play, and audio-drama table read workspace with per-line emotional direction, synchronized playback, and MP3/WAV mastering.**
 
-[![TypeScript](https://img.shields.io/badge/TypeScript-5%2F7-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
-[![React](https://img.shields.io/badge/React-19-149ECA?style=flat-square&logo=react&logoColor=white)](https://react.dev/)
-[![Express](https://img.shields.io/badge/Express-Server-111318?style=flat-square&logo=express&logoColor=white)](https://expressjs.com/)
-[![Gemini TTS](https://img.shields.io/badge/Audio-Gemini%203.8%20Flash%20TTS-2563EB?style=flat-square)](https://ai.google.dev/)
+[![TypeScript](./docs/badges/typescript.svg)](https://www.typescriptlang.org/)
+[![React](./docs/badges/react.svg)](https://react.dev/)
+[![Express](./docs/badges/express.svg)](https://expressjs.com/)
+[![Gemini TTS](./docs/badges/audio.svg)](https://ai.google.dev/)
 
 <br />
 
